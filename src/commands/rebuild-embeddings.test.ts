@@ -109,8 +109,12 @@ describe('rebuildEmbeddingsForVault', () => {
     writeMarkdown(vaultPath, 'docs/b.md', 'This document is long enough to embed (B).');
     writeMarkdown(vaultPath, 'docs/c.md', 'short');
 
-    const progress = vi.fn<(current: number, total: number) => void>();
-    const result = await rebuildEmbeddingsForVault(vaultPath, { onProgress: progress });
+    const progress = vi.fn<[number, number], void>();
+    const result = await rebuildEmbeddingsForVault(vaultPath, {
+      onProgress(current, total) {
+        progress(current, total);
+      },
+    });
 
     expect(result.added).toBe(2);
     expect(result.skipped).toBe(1);
